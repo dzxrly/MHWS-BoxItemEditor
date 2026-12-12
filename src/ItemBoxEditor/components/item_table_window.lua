@@ -13,13 +13,9 @@ local isInitItemTable = false
 local function getItemTable()
     if state.baseItemList ~= nil then
         itemTable = {}
-        for fixedId, itemInfo in pairs(state.baseItemList) do
+        for _, itemInfo in pairs(state.baseItemList) do
             if dataHelper.isInBaseListInfo(itemInfo, searchText) then
-                table.insert(itemTable, {
-                    fixedId = fixedId,
-                    id = itemInfo.id,
-                    name = itemInfo.name
-                })
+                table.insert(itemTable, itemInfo)
             end
         end
         coreApi.log("Set " .. #itemTable .. " len itemTable")
@@ -89,19 +85,17 @@ function M.itemTableWindow()
                 imgui.table_next_row()
                 imgui.table_next_column()
                 imgui.begin_disabled(true)
-                imgui.button(itemInfo.id .. "##" .. idx, { -0.001, 0 })
+                imgui.button(itemInfo.runtimeId .. "##" .. idx, { -0.001, 0 })
                 imgui.end_disabled()
 
                 imgui.table_next_column()
+                imgui.begin_disabled(not state.isReadItemBox)
                 if imgui.button(itemInfo.name .. "##" .. itemInfo.fixedId, { -0.001, 0 }) then
-                    for comboIdx = 1, #state.itemCombo.cData do
-                        if tostring(itemInfo.id) == tostring(state.itemCombo.cData[comboIdx].id) then
-                            state.currentSelectedItemIdx = comboIdx
-                            break
-                        end
-                    end
-                    dataHelper.getItemBoxInfo()
+                    coreApi.executeUserCmd(function()
+                        dataHelper.selectItemFromTable(itemInfo)
+                    end)
                 end
+                imgui.end_disabled()
             end
             imgui.end_table()
         end

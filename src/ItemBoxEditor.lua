@@ -9,14 +9,13 @@ local init = require("ItemBoxEditor.init")
 coreApi.init("Item Box Editor")
 
 -- DO NOT CHANGE THE NEXT LINE, ONLY UPDATE THE VERSION NUMBER
-local modVersion = "v2.0.2"
+local modVersion = "v2.0.3"
 -- DO NOT CHANGE THE PREVIOUS LINE
 
 local function onStartPlayable()
     i18n.initLanguage()
     dataHelper.loadUserConfigJson(config.USER_CONFIG_PATH)
     init.onStart()
-    coreApi.setUserCmdPostHook(init.modInit())
     state.isLoadLanguage = true
 end
 

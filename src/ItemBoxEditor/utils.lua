@@ -3,7 +3,7 @@
 --- 提供日志、枚举解析、C# 集合读写、用户命令调度以及 i18n 通用辅助方法。
 --- 该模块依赖 REFramework 运行时中的 `sdk` 全局对象。
 ---
---- @alias EnumState { fixedIdToContent: table, contentToFixedId: table, fixedId: table, content: table }
+--- @alias EnumState { values: number[], content: string[] }
 local M = {}
 local pendingUserCmds = {}
 local userCmdHookInstalled = false
@@ -105,17 +105,6 @@ function M.flagByteToBool(flagByte, isToString)
     end
 end
 
---- 向枚举状态容器追加一个枚举项。
---- @param enumState EnumState 枚举状态表，需包含 fixedIdToContent/contentToFixedId/fixedId/content 字段。
---- @param enumName string 枚举名称。
---- @param enumValue number 枚举值。
-function M.appendEnumValue(enumState, enumName, enumValue)
-    enumState.fixedIdToContent[enumValue] = enumName
-    enumState.contentToFixedId[enumName] = enumValue
-    table.insert(enumState.fixedId, enumValue)
-    table.insert(enumState.content, enumName)
-end
-
 --- 解析指定类型下的静态枚举字段并写入枚举状态表。
 --- @param typeName string 类型全名。
 --- @param enumState EnumState 枚举状态表。
@@ -141,7 +130,8 @@ function M.parseEnumFields(typeName, enumState, dedupeByValue)
             local valueKey = tostring(enumValue)
             if M.isValidEnumName(enumName) and (not dedupeByValue or not seenEnumValue[valueKey]) then
                 seenEnumValue[valueKey] = true
-                M.appendEnumValue(enumState, enumName, enumValue)
+                table.insert(enumState.values, enumValue)
+                table.insert(enumState.content, enumName)
             end
         end
     end

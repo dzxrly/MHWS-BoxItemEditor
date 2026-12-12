@@ -6,7 +6,7 @@ local M = {}
 
 local function initItemEnum()
     coreApi.parseEnumFields(
-        "app.ItemDef.ID_Fixed",
+        "app.ItemDef.ID",
         state.itemEnum,
         true
     )

@@ -1,8 +1,6 @@
 local function createEnumState()
     return {
-        fixedIdToContent = {},
-        contentToFixedId = {},
-        fixedId = {},
+        values = {},
         content = {}
     }
 end
@@ -10,6 +8,7 @@ end
 local function createState()
     return {
         isLoadLanguage = false,
+        isReadItemBox = false,
         userConfig = {
             mainWindowOpen = false,
             itemWindowOpen = false,
@@ -42,7 +41,7 @@ local function createState()
         currentSelectedFilterTypeIdx = 1,
         currentSelectedRareIdx = 1,
         mainWindowSearchText = "",
-        currentSelectedItemIdx = 1,
+        currentSelectedItemIdx = 0,
         currentInputItemNewNum = 0,
         currentMoney = 0,
         currentPts = 0,

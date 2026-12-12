@@ -8,7 +8,6 @@ local M = {}
 
 local newSetMoney = 0
 local newSetPts = 0
-local isReadItemBox = false
 
 local function withRange(label, maxVal)
     return label .. " (0~" .. tostring(maxVal) .. ")"
@@ -64,14 +63,14 @@ function M.mainWindow()
                     dataHelper.getMoneyAndPts()
                     state.newHunterName = ""
                     state.newOtomoName = ""
-                    isReadItemBox = true
+                    state.isReadItemBox = true
                 end)
             end
             imgui.end_table()
         end
         imgui.new_line()
 
-        imgui.begin_disabled(not isReadItemBox)
+        imgui.begin_disabled(not state.isReadItemBox)
         if imgui.begin_table("table_edit_item_title", 1, config.IMGUI_TABLE_NONE) then
             imgui.table_next_column()
             imgui.text(i18n.getUIText("changeItemNumTitle"))
@@ -142,19 +141,22 @@ function M.mainWindow()
         end
 
         if imgui.begin_table("table_item_combo", 1, config.IMGUI_TABLE_NONE) then
-            local selectedItemComboChanged = false
             imgui.table_next_column()
-            selectedItemComboChanged, state.currentSelectedItemIdx = imgui.combo(
+            imgui.begin_disabled(#state.itemCombo.cData == 0)
+            local selectedItemComboChanged, selectedIndex = imgui.combo(
                 i18n.getUIText("changeItemNumCombox"),
                 state.currentSelectedItemIdx,
                 state.itemCombo.displayText
             )
             if selectedItemComboChanged then
-                state.currentInputItemNewNum = state.itemCombo.itemNum[state.currentSelectedItemIdx]
+                dataHelper.selectItemComboIndex(selectedIndex)
             end
+            imgui.end_disabled()
             imgui.end_table()
         end
 
+        local selectedItem = state.itemCombo.cData[state.currentSelectedItemIdx]
+        imgui.begin_disabled(selectedItem == nil)
         if imgui.begin_table("table_item_amount_btns", 2, config.IMGUI_TABLE_NONE) then
             imgui.table_next_column()
             imgui.begin_disabled(state.currentInputItemNewNum == 0)
@@ -201,17 +203,17 @@ function M.mainWindow()
         imgui.begin_disabled(not isItemNumInputValid)
         if imgui.begin_table("table_item_confirm_btn", 1, config.IMGUI_TABLE_NONE) then
             imgui.table_next_column()
-            if imgui.button(i18n.getUIText("changeItemNumBtn"), { -0.001, 40 }) then
+            local confirmed = imgui.button(i18n.getUIText("changeItemNumBtn"), { -0.001, 40 })
+            if confirmed and selectedItem ~= nil then
+                local targetNum = state.currentInputItemNewNum
                 coreApi.executeUserCmd(function()
                     coreApi.log("changeItemNumBtn clicked")
-                    dataHelper.changeItemNum(
-                        state.itemCombo.cData[state.currentSelectedItemIdx].id,
-                        state.currentInputItemNewNum - state.itemCombo.itemNum[state.currentSelectedItemIdx]
-                    )
+                    dataHelper.changeItemNum(selectedItem, targetNum)
                 end)
             end
             imgui.end_table()
         end
+        imgui.end_disabled()
         imgui.end_disabled()
 
         imgui.new_line()
